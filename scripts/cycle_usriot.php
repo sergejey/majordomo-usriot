@@ -9,12 +9,13 @@ $db = new mysql(DB_HOST, '', DB_USER, DB_PASSWORD, DB_NAME);
 include_once("./load_settings.php");
 include_once(DIR_MODULES . "control_modules/control_modules.class.php");
 $ctl = new control_modules();
+include_once(DIR_MODULES . 'usriot/usriot_text.inc.php');
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . ' ' . sprintf(usriot_text('USRIOT_LOG_RUNNING', 'running %s'), basename(__FILE__)) . PHP_EOL;
 
 $hasDevices=SQLSelectOne("SELECT ID FROM usriot_devices");
 if (!$hasDevices['ID']) {
-    echo "No USRIoT devices in the system.";
+    echo usriot_text('USRIOT_LOG_NO_DEVICES', 'No USRIoT devices in the system.');
     exit;
 }
 
@@ -35,4 +36,4 @@ while (1)
     }
     sleep(1);
 }
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf(usriot_text('USRIOT_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));

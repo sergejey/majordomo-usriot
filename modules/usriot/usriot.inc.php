@@ -1,4 +1,5 @@
 <?php
+include_once(dirname(__FILE__) . '/usriot_text.inc.php');
 
 class USRIoTDevice extends stdClass
 {
@@ -70,7 +71,7 @@ class USRIoTDevice extends stdClass
     function getControllerInfo()
     {
         //$this->sendCommand();
-        dprint("Coming soon...", false);
+        dprint(usriot_text('USRIOT_COMING_SOON', 'Coming soon...'), false);
     }
 
     function sendCommand($command, $parameter = null)
@@ -113,18 +114,18 @@ class USRIoTDevice extends stdClass
         if (!$this->socket) return false;
 
         if ($this->debug) {
-            echo "Sending: ";
+            echo usriot_text('USRIOT_LOG_SENDING_PREFIX', 'Sending: ');
             dprint(binaryToString(makePayload($bytes)), false);
         }
-        DebMes("Sending: " . binaryToString(makePayload($bytes)), 'usriot');
+        DebMes(sprintf(usriot_text('USRIOT_LOG_SENDING', 'Sending: %s'), binaryToString(makePayload($bytes))), 'usriot');
         $data = makePayload($bytes);
         if (!socket_write($this->socket, $data, count($bytes))) {
             $errorcode = socket_last_error();
             $errormsg = socket_strerror($errorcode);
             if ($this->debug) {
-                echo("Couldn't write to socket: [$errorcode] $errormsg \n");
+                echo sprintf(usriot_text('USRIOT_ERROR_WRITE', "Couldn't write to socket: [%s] %s"), $errorcode, $errormsg) . " \n";
             }
-            DebMes("Couldn't write to socket: [$errorcode] $errormsg", 'usriot');
+            DebMes(sprintf(usriot_text('USRIOT_ERROR_WRITE', "Couldn't write to socket: [%s] %s"), $errorcode, $errormsg), 'usriot');
             $this->reconnect();
         }
     }
@@ -133,13 +134,13 @@ class USRIoTDevice extends stdClass
     function dataReceived($bytes)
     {
         if ($this->debug) {
-            echo "Data received: ";
+            echo usriot_text('USRIOT_LOG_RECEIVED_PREFIX', 'Data received: ');
             dprint(binaryToString(makePayload($bytes)), false);
         }
-        DebMes('Received: ' . binaryToString(makePayload($bytes)), 'usriot');
+        DebMes(sprintf(usriot_text('USRIOT_LOG_RECEIVED', 'Received: %s'), binaryToString(makePayload($bytes))), 'usriot');
         if (!$this->authorized && binaryToString(makePayload($bytes)) == '4f4b') {
             if ($this->debug) {
-                dprint('Authorized!', false);
+                dprint(usriot_text('USRIOT_LOG_AUTHORIZED', 'Authorized!'), false);
             }
             $this->authorized = true;
         } elseif ($this->authorized) {
@@ -158,7 +159,7 @@ class USRIoTDevice extends stdClass
                 $cmd = $payload[0]-0x80;
                 $params = array_slice($payload,1);
                 if ($this->debug) {
-                    dprint('CMD: '.$cmd." Params: ".binaryToString(makePayload(array_slice($payload,1))), false);
+                    dprint(sprintf(usriot_text('USRIOT_LOG_COMMAND', 'CMD: %s Params: %s'), $cmd, binaryToString(makePayload(array_slice($payload,1)))), false);
                 }
 
                 if ($cmd == 10) { // outputs data
@@ -168,7 +169,7 @@ class USRIoTDevice extends stdClass
                     }
                     $result = strrev($result);
                     if ($this->debug) {
-                        dprint("Outputs: ".$result,false);
+                        dprint(sprintf(usriot_text('USRIOT_LOG_OUTPUTS', 'Outputs: %s'), $result), false);
                     }
                     for($i=0;$i<strlen($result);$i++) {
                         if (substr($result,$i,1)=='1') {
@@ -185,7 +186,7 @@ class USRIoTDevice extends stdClass
                     }
                     $result = strrev($result);
                     if ($this->debug) {
-                        dprint("Inputs: ".$result,false);
+                        dprint(sprintf(usriot_text('USRIOT_LOG_INPUTS', 'Inputs: %s'), $result), false);
                     }
                     for($i=0;$i<strlen($result);$i++) {
                         if (substr($result,$i,1)=='1') {
@@ -197,7 +198,7 @@ class USRIoTDevice extends stdClass
                 }
             } else {
                 if ($this->debug) {
-                    dprint('Parity FAIL', false);
+                    dprint(usriot_text('USRIOT_LOG_PARITY_FAIL', 'Parity FAIL'), false);
                 }
             }
 
@@ -225,9 +226,9 @@ class USRIoTDevice extends stdClass
             $errorcode = socket_last_error();
             $errormsg = socket_strerror($errorcode);
             if ($this->debug) {
-                echo("Couldn't select read socket: [$errorcode] $errormsg \n");
+                echo sprintf(usriot_text('USRIOT_ERROR_SELECT_READ', "Couldn't select read socket: [%s] %s"), $errorcode, $errormsg) . " \n";
             }
-            DebMes("Couldn't select read socket: [$errorcode] $errormsg", 'usriot');
+            DebMes(sprintf(usriot_text('USRIOT_ERROR_SELECT_READ', "Couldn't select read socket: [%s] %s"), $errorcode, $errormsg), 'usriot');
             $this->reconnect();
             return false;
         }
@@ -252,9 +253,9 @@ class USRIoTDevice extends stdClass
                 $errorcode = socket_last_error();
                 $errormsg = socket_strerror($errorcode);
                 if ($this->debug) {
-                    echo("Couldn't select read data from socket: [$errorcode] $errormsg \n");
+                    echo sprintf(usriot_text('USRIOT_ERROR_SELECT_DATA', "Couldn't select read data from socket: [%s] %s"), $errorcode, $errormsg) . " \n";
                 }
-                DebMes("Couldn't select read data from socket: [$errorcode] $errormsg", 'usriot');
+                DebMes(sprintf(usriot_text('USRIOT_ERROR_SELECT_DATA', "Couldn't select read data from socket: [%s] %s"), $errorcode, $errormsg), 'usriot');
             }
         }
     }
@@ -267,24 +268,24 @@ class USRIoTDevice extends stdClass
             $errorcode = socket_last_error();
             $errormsg = socket_strerror($errorcode);
             if ($this->debug) {
-                echo("Couldn't create socket: [$errorcode] $errormsg \n");
+                echo sprintf(usriot_text('USRIOT_ERROR_CREATE_SOCKET', "Couldn't create socket: [%s] %s"), $errorcode, $errormsg) . " \n";
             }
-            DebMes("Couldn't create socket: [$errorcode] $errormsg", 'usriot');
+            DebMes(sprintf(usriot_text('USRIOT_ERROR_CREATE_SOCKET', "Couldn't create socket: [%s] %s"), $errorcode, $errormsg), 'usriot');
             return false;
         }
         if (!socket_connect($this->socket, $this->ip, $this->port)) {
             $errorcode = socket_last_error();
             $errormsg = socket_strerror($errorcode);
             if ($this->debug) {
-                echo("Could not connect socket (" . $this->ip . ":" . $this->port . ") : [$errorcode] $errormsg \n");
+                echo sprintf(usriot_text('USRIOT_ERROR_CONNECT', 'Could not connect socket (%s:%s) : [%s] %s'), $this->ip, $this->port, $errorcode, $errormsg) . " \n";
             }
-            DebMes("Could not connect socket (" . $this->ip . ":" . $this->port . ") : [$errorcode] $errormsg", 'usriot');
+            DebMes(sprintf(usriot_text('USRIOT_ERROR_CONNECT', 'Could not connect socket (%s:%s) : [%s] %s'), $this->ip, $this->port, $errorcode, $errormsg), 'usriot');
             return false;
         }
         if ($this->debug) {
-            dprint("Connected to " . $this->ip . ":" . $this->port, false);
+            dprint(sprintf(usriot_text('USRIOT_LOG_CONNECTED', 'Connected to %s:%s'), $this->ip, $this->port), false);
         }
-        DebMes("Connected to  " . $this->ip . ":" . $this->port, 'usriot');
+        DebMes(sprintf(usriot_text('USRIOT_LOG_CONNECTED', 'Connected to %s:%s'), $this->ip, $this->port), 'usriot');
         socket_set_option($this->socket, SOL_SOCKET, SO_RCVTIMEO, array("sec" => 10, "usec" => 0));
         $this->connected = true;
     }

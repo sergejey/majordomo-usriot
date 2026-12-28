@@ -8,6 +8,7 @@
  */
 //
 //
+include_once(dirname(__FILE__) . '/usriot_text.inc.php');
 class usriot extends module
 {
     /**
@@ -24,6 +25,16 @@ class usriot extends module
         $this->module_category = "<#LANG_SECTION_DEVICES#>";
         $this->checkInstalled();
         include_once DIR_MODULES.$this->name.'/usriot.inc.php';
+    }
+
+    /**
+     * Localized module text with English fallback.
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        return usriot_text($key, $default);
     }
 
     /**
